@@ -61,7 +61,16 @@ The impact metrics below are benchmark-based estimates informed by consulting-fi
 
 ## The Architecture
 
-<img width="787" height="770" alt="Screenshot 2026-06-09 at 7 02 12 PM" src="https://github.com/user-attachments/assets/9d988e4f-c4ab-4c05-b40d-f34ddc8208d8" />
+```mermaid
+flowchart TD
+  T[Regulator template<br/>FinCEN / OCC / State] --> P[Planner<br/>picks the sections to generate]
+  P --> W1[AML worker] & W2[KYC worker] & W3[SAR worker] & W4[Risk worker] & W5[Remediation worker]
+  W1 & W2 & W3 & W4 & W5 --> E{Evaluator<br/>numbers, terminology,<br/>cross-references}
+  E -- fails, up to 3 tries --> P
+  E -- passes --> S[Synthesizer<br/>assembles the report]
+  S --> H[Compliance officer review]
+  H --> R[Submit to regulator]
+```
 
 
 
@@ -154,7 +163,7 @@ cp .env.example .env
 # Edit .env and add your OPENAI_API_KEY
 ```
 
-<img width="762" height="231" alt="Screenshot 2026-07-31 at 1 16 08 AM" src="https://github.com/user-attachments/assets/42dbeafb-ad54-49f0-ba71-f0f3ca50ceb1" />
+<img alt="install.sh verifies all 7 framework imports" src="docs/screenshots/01-setup-install.png" width="900" />
 
 
 
@@ -199,7 +208,7 @@ pytest -m "not live" --cov=shared --cov=comparison --cov=runners
 pytest -m live
 ```
 
-<img width="1052" height="687" alt="Screenshot 2026-07-31 at 1 17 46 AM" src="https://github.com/user-attachments/assets/556affa8-5749-4d29-8d0d-543d50b576b3" />
+<img alt="Offline test suite: 180 passed" src="docs/screenshots/02-tests-offline.png" width="900" />
 
 
 
@@ -309,56 +318,37 @@ Linux / macOS / Windows supported. Python 3.11+.
 
 ## The Pipeline
 
-<img width="978" height="622" alt="Screenshot 2026-06-09 at 6 17 36 PM" src="https://github.com/user-attachments/assets/63f3db68-18a2-4b71-98e0-057e74acb474" />
+All screenshots live in [`docs/screenshots/`](docs/screenshots/), captured from a real `python main.py` run.
 
-<img width="100%" height="1" alt="" src="https://github.com/user-attachments/assets/f2af28ee-a373-4488-89e5-2b84d5da9620" />
-<br><br>
-<img width="1075" height="722" alt="Screenshot 2026-06-09 at 6 20 02 PM" src="https://github.com/user-attachments/assets/12f4698f-7873-4259-89cf-92aae3439440" />
+<img alt="Dataset summary and LangGraph run" src="docs/screenshots/03-pipeline-langgraph.png" width="900" />
 
-<img width="100%" height="1" alt="" src="https://github.com/user-attachments/assets/f2af28ee-a373-4488-89e5-2b84d5da9620" />
-<br><br>
-<img width="1071" height="604" alt="Screenshot 2026-06-09 at 6 20 43 PM" src="https://github.com/user-attachments/assets/5626e4aa-4df5-4f83-8dce-b724be93435a" />
+<img alt="OpenAI Agent SDK and CrewAI runs" src="docs/screenshots/04-pipeline-openai-crewai.png" width="900" />
 
-<img width="100%" height="1" alt="" src="https://github.com/user-attachments/assets/f2af28ee-a373-4488-89e5-2b84d5da9620" />
-<br><br>
-<img width="1051" height="586" alt="Screenshot 2026-07-31 at 1 27 17 AM" src="https://github.com/user-attachments/assets/29ec28ef-12fb-4116-bd70-33cfb1fd61a5" />
+<img alt="AutoGen and Google ADK runs" src="docs/screenshots/05-pipeline-autogen-google-adk.png" width="900" />
+
+<img alt="Pydantic AI run with review loop" src="docs/screenshots/06-pipeline-pydantic-ai.png" width="900" />
 
 
 ## ADK Framework Comparison Results
 
 
-<img width="1056" height="703" alt="Screenshot 2026-07-31 at 1 27 38 AM" src="https://github.com/user-attachments/assets/575f3623-cc1d-465e-a9c0-3bb92699c9f3" />
+<img alt="Timing table and architectural comparison" src="docs/screenshots/07-comparison-results.png" width="900" />
 
-<img width="100%" height="1" alt="" src="https://github.com/user-attachments/assets/f2af28ee-a373-4488-89e5-2b84d5da9620" />
-<br><br>
 
-<img width="899" height="549" alt="Screenshot 2026-07-31 at 1 27 52 AM" src="https://github.com/user-attachments/assets/483bc637-2cf5-4baf-b307-02b6ac56c13f" />
+<img alt="Key differences and decision guide" src="docs/screenshots/08-comparison-key-differences.png" width="900" />
 
 
 
 ## Observability
 
-<img width="1432" height="592" alt="Screenshot 2026-06-09 at 6 13 09 PM" src="https://github.com/user-attachments/assets/deded769-f040-4a30-9206-3934cad544bb" />
+All 6 runners send traces to LangSmith (project `compare-adks`) when `LANGCHAIN_API_KEY` is set.
+LangGraph is traced natively, step by step. The other 5 runners appear as one wrapped step each.
 
-<img width="100%" height="1" alt="" src="https://github.com/user-attachments/assets/f2af28ee-a373-4488-89e5-2b84d5da9620" />
-<br><br>
-<img width="1434" height="618" alt="Screenshot 2026-06-09 at 6 14 06 PM" src="https://github.com/user-attachments/assets/94c3f44a-d957-4cd1-ab9b-2e00916fa080" />
+<img alt="LangSmith: one trace per framework" src="docs/screenshots/09-langsmith-traces-list.png" width="900" />
 
-<img width="100%" height="1" alt="" src="https://github.com/user-attachments/assets/f2af28ee-a373-4488-89e5-2b84d5da9620" />
-<br><br>
-<img width="952" height="879" alt="Screenshot 2026-06-09 at 6 14 35 PM" src="https://github.com/user-attachments/assets/99c98d8c-bd72-475a-ad98-684edab28e4a" />
+<img alt="LangSmith: LangGraph trace with fan-out workers" src="docs/screenshots/10-langsmith-trace-langgraph.png" width="900" />
 
-<img width="100%" height="1" alt="" src="https://github.com/user-attachments/assets/f2af28ee-a373-4488-89e5-2b84d5da9620" />
-<br><br>
-<img width="954" height="877" alt="Screenshot 2026-06-09 at 6 14 57 PM" src="https://github.com/user-attachments/assets/0e4b128c-6957-4e2f-a562-2e86fd6f1e18" />
-
-<img width="100%" height="1" alt="" src="https://github.com/user-attachments/assets/f2af28ee-a373-4488-89e5-2b84d5da9620" />
-<br><br>
-<img width="953" height="873" alt="Screenshot 2026-06-09 at 6 15 51 PM" src="https://github.com/user-attachments/assets/4f71503e-55c0-4722-80cd-8201a6642b60" />
-
-<img width="100%" height="1" alt="" src="https://github.com/user-attachments/assets/f2af28ee-a373-4488-89e5-2b84d5da9620" />
-<br><br>
-<img width="953" height="878" alt="Screenshot 2026-06-09 at 6 16 56 PM" src="https://github.com/user-attachments/assets/f194cc68-38aa-4750-902b-7c4e3bc50297" />
+<img alt="LangSmith: Pydantic AI trace with the generated report" src="docs/screenshots/11-langsmith-trace-pydantic-ai.png" width="900" />
 
 ## Author
 
