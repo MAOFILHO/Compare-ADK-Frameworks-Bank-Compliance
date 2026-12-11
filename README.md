@@ -259,14 +259,14 @@ At the end (one real run of all 8 on 2026-12-11, the same run as the screenshots
 ======================================================================
 Framework                   Status     Time(s)    LLM Calls    Report Words
 ----------------------------------------------------------------------
-LangGraph                   success    14.07      6            631
-OpenAI Agent SDK            success    9.28       4            202
-CrewAI                      success    25.88      3            457
-Microsoft Agent Framework   success    32.47      5            475
-Google ADK                  success    17.17      5            457
-Pydantic AI                 success    53.52      19           668
-Strands Agents              success    16.47      6            486
-Claude Agent SDK            success    16.73      3*           425
+LangGraph                   success    17.3       6            566
+OpenAI Agent SDK            success    10.45      4            152
+CrewAI                      success    30.22      3            470
+Microsoft Agent Framework   success    24.26      5            402
+Google ADK                  success    23.16      5            430
+Pydantic AI                 success    44.1       19           753
+Strands Agents              success    17.88      6            434
+Claude Agent SDK            success    22.09      3*           428
 
 ARCHITECTURAL COMPARISON
 ...
@@ -275,7 +275,7 @@ KEY DIFFERENCES SUMMARY
 ```
 
 > Rows 1-7 use `gpt-4o-mini`; the Claude Agent SDK row uses `claude-haiku-5-5` (under $0.01 per run).
-> Times vary between runs. Pydantic AI took 47-56 s in 7 runs on 2026-12-11. Each model call
+> Times vary between runs. Pydantic AI took 44-56 s in 8 runs on 2026-12-11. Each model call
 > is capped at 60 s and then retried, so a stalled OpenAI request no longer holds a run for 10 minutes.
 > Pydantic AI's reviewer (`gpt-4o-mini`) never approves, even when every figure matches the
 > source data, so each run uses all 3 review rounds (19 model calls).
