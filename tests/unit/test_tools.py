@@ -1,6 +1,6 @@
 """Tests for shared/tools.py — the business logic every runner wraps.
 
-These functions are the contract between the dataset and all six frameworks, so
+These functions are the contract between the dataset and all eight frameworks, so
 their output shape matters more than any single framework's plumbing.
 """
 from __future__ import annotations

@@ -5,7 +5,7 @@ This is deliberately cheap and import-only. It catches the most likely real brea
 needing an API key or a 20-minute LLM run.
 
 Frameworks that aren't installed are skipped rather than failed, so CI can run this
-without the full two-phase install of all six SDKs.
+without the full two-phase install of all eight SDKs.
 """
 from __future__ import annotations
 
@@ -27,9 +27,11 @@ ALL = [
         ("langgraph", "LangGraph", "runners.langgraph_runner"),
         ("openai_agents", "OpenAI Agent SDK", "runners.openai_agents_runner"),
         ("crewai", "CrewAI", "runners.crewai_runner"),
-        ("autogen", "AutoGen", "runners.autogen_runner"),
+        ("maf", "Microsoft Agent Framework", "runners.maf_runner"),
         ("google_adk", "Google ADK", "runners.google_adk_runner"),
         ("pydantic_ai", "Pydantic AI", "runners.pydantic_ai_runner"),
+        ("strands", "Strands Agents", "runners.strands_runner"),
+        ("claude_agent_sdk", "Claude Agent SDK", "runners.claude_agent_sdk_runner"),
     ]
 ]
 

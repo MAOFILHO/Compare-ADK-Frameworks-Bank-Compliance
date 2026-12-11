@@ -42,6 +42,8 @@ pip install \
     "opentelemetry-api==1.41.0" \
     "opentelemetry-sdk==1.41.0" \
     "opentelemetry-semantic-conventions==0.62b0" \
+    "opentelemetry-instrumentation==0.62b0" \
+    "opentelemetry-instrumentation-threading==0.62b0" \
     "opentelemetry-exporter-otlp-proto-http==1.41.0" \
     --upgrade --quiet
 
@@ -50,11 +52,13 @@ echo "=== Verifying all imports ==="
 python -c "
 import crewai;                               print('  crewai         OK')
 import agents;                               print('  openai-agents  OK')
-from autogen_agentchat.agents import AssistantAgent; print('  autogen        OK')
+from agent_framework.orchestrations import GroupChatBuilder; print('  agent-framework OK')
 from google.adk.agents import LlmAgent;     print('  google-adk     OK')
 from langgraph.graph import StateGraph;      print('  langgraph      OK')
 from pydantic_ai import Agent;               print('  pydantic-ai    OK')
 from pydantic_graph import GraphBuilder;     print('  pydantic-graph OK')
+from strands import Agent as StrandsAgent;  print('  strands        OK')
+import claude_agent_sdk;                     print('  claude-agent-sdk OK')
 print()
 print('Note: pip will show dependency-conflict WARNINGS above — these are')
 print('expected and do not affect runtime. Both crewai and google-adk import OK.')
@@ -62,4 +66,4 @@ print('expected and do not affect runtime. Both crewai and google-adk import OK.
 
 echo ""
 echo "All dependencies installed."
-echo "Next: cp .env.example .env  ->  add OPENAI_API_KEY  ->  python main.py"
+echo "Next: cp .env.example .env  ->  add OPENAI_API_KEY (+ ANTHROPIC_API_KEY)  ->  python main.py"

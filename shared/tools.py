@@ -1,4 +1,4 @@
-"""Shared tool functions used by all 5 ADK runners.
+"""Shared tool functions used by all 8 ADK runners.
 
 These functions contain the business logic; each runner wraps them
 in its framework-specific decorator (@tool, @function_tool, etc.).

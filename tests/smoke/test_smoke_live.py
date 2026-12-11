@@ -2,10 +2,11 @@
 
 Excluded by default. Run explicitly:
 
-    pytest -m live                      # all six frameworks
+    pytest -m live                      # all eight frameworks
     pytest -m live -k pydantic_ai       # just the new one
 
-Requires OPENAI_API_KEY and a full `bash install.sh` (all six SDKs present).
+Requires OPENAI_API_KEY (ANTHROPIC_API_KEY too, for the Claude Agent SDK) and a
+full `bash install.sh` (all eight SDKs present).
 """
 from __future__ import annotations
 
@@ -20,9 +21,11 @@ FRAMEWORKS = [
     ("langgraph", "LangGraph", "runners.langgraph_runner"),
     ("openai_agents", "OpenAI Agent SDK", "runners.openai_agents_runner"),
     ("crewai", "CrewAI", "runners.crewai_runner"),
-    ("autogen", "AutoGen", "runners.autogen_runner"),
+    ("maf", "Microsoft Agent Framework", "runners.maf_runner"),
     ("google_adk", "Google ADK", "runners.google_adk_runner"),
     ("pydantic_ai", "Pydantic AI", "runners.pydantic_ai_runner"),
+    ("strands", "Strands Agents", "runners.strands_runner"),
+    ("claude_agent_sdk", "Claude Agent SDK", "runners.claude_agent_sdk_runner"),
 ]
 
 
@@ -82,8 +85,8 @@ def test_pydantic_ai_report_cites_real_figures():
 
 
 @pytest.mark.slow
-def test_main_runs_all_six_end_to_end():
-    """The actual deliverable: `python main.py` producing a 6-row comparison."""
+def test_main_runs_all_eight_end_to_end():
+    """The actual deliverable: `python main.py` producing an 8-row comparison."""
     import subprocess
     import sys
     from pathlib import Path
@@ -99,7 +102,7 @@ def test_main_runs_all_six_end_to_end():
 
     assert result.returncode == 0, result.stderr[-3000:]
     out = result.stdout
-    assert "6-ADK COMPARISON" in out
+    assert "8-ADK COMPARISON" in out
     for _, name, _ in FRAMEWORKS:
         assert name in out
     assert "N/A" not in out.split("ARCHITECTURAL COMPARISON")[-1]

@@ -1,4 +1,4 @@
-"""Tests for shared/data_loader.py — the single source of truth all 6 runners read."""
+"""Tests for shared/data_loader.py — the single source of truth all 8 runners read."""
 from __future__ import annotations
 
 import pandas as pd

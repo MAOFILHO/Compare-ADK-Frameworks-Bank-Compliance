@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
 """
-MidwestBank AML Compliance Pipeline — 6-ADK Comparison
+MidwestBank AML Compliance Pipeline — 8-ADK Comparison
 =======================================================
-Runs the same BSA/AML compliance reporting pipeline using six different
+Runs the same BSA/AML compliance reporting pipeline using eight different
 agentic AI frameworks and shows a side-by-side comparison at the end.
 
 Frameworks:
   1. LangGraph       — graph-based, explicit nodes/edges, fan-out workers
   2. OpenAI Agent SDK — handoff-based, triage + specialist agents
   3. CrewAI          — role-based sequential (Researcher → Analyst → Writer)
-  4. AutoGen         — group chat, RoundRobin conversation
+  4. Microsoft Agent Framework — group chat, round-robin selection function
   5. Google ADK      — Parallel + Sequential + Loop agent pipeline
   6. Pydantic AI     — typed agents inside a pydantic-graph state machine
+  7. Strands Agents  — model-driven, coordinator with agents as tools
+  8. Claude Agent SDK — lead agent delegating to subagents (Claude model)
 
 Usage:
-  python main.py                    # run all 6
+  python main.py                    # run all 8
   python main.py --only langgraph   # run one framework
   python main.py --skip google_adk  # skip one framework
 """
@@ -34,7 +36,7 @@ if "OPENAI_API_KEY" not in os.environ:
 
 # ── LangSmith tracing ────────────────────────────────────────────────────────
 # Enabled automatically when LANGCHAIN_API_KEY is present in .env.
-# LangGraph is traced natively; the other 4 frameworks use @traceable wrappers.
+# LangGraph is traced natively; the other 7 frameworks use @traceable wrappers.
 _langsmith_enabled = bool(os.getenv("LANGCHAIN_API_KEY"))
 if _langsmith_enabled:
     os.environ.setdefault("LANGCHAIN_TRACING_V2", "true")
@@ -53,15 +55,17 @@ RUNNERS = [
     ("langgraph",      "LangGraph",       "runners.langgraph_runner"),
     ("openai_agents",  "OpenAI Agent SDK","runners.openai_agents_runner"),
     ("crewai",         "CrewAI",          "runners.crewai_runner"),
-    ("autogen",        "AutoGen",         "runners.autogen_runner"),
+    ("maf",            "Microsoft Agent Framework", "runners.maf_runner"),
     ("google_adk",     "Google ADK",      "runners.google_adk_runner"),
     ("pydantic_ai",    "Pydantic AI",     "runners.pydantic_ai_runner"),
+    ("strands",        "Strands Agents",  "runners.strands_runner"),
+    ("claude_agent_sdk", "Claude Agent SDK", "runners.claude_agent_sdk_runner"),
 ]
 
 
 def print_header():
     print("\n" + "=" * 70)
-    print("  MIDWESTBANK AML COMPLIANCE PIPELINE — 6-ADK COMPARISON")
+    print("  MIDWESTBANK AML COMPLIANCE PIPELINE — 8-ADK COMPARISON")
     print("=" * 70)
     print("  Business Case: MidwestBank BSA/AML Compliance Reporting")
     print("  Dataset:       customers.csv, transactions.csv, sar_filings.csv,")
@@ -112,7 +116,7 @@ def run_framework(key: str, name: str, module_path: str) -> tuple[RunMetrics, st
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Compare 6 ADK frameworks on the same compliance pipeline")
+    parser = argparse.ArgumentParser(description="Compare 8 ADK frameworks on the same compliance pipeline")
     parser.add_argument("--only", choices=[r[0] for r in RUNNERS], help="Run only one framework")
     parser.add_argument("--skip", choices=[r[0] for r in RUNNERS], help="Skip one framework")
     args = parser.parse_args()
