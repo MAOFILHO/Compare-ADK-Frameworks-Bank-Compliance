@@ -257,7 +257,7 @@ LangGraph                   success    12.55      6            595
 OpenAI Agent SDK            success    8.31       4            261
 CrewAI                      success    23.05      3            452
 Microsoft Agent Framework   success    18.68      5            444
-Google ADK                  success    15.87      5            37
+Google ADK                  success    17.26      5            441
 Pydantic AI                 success    255.8      19           621
 Strands Agents              success    13.96      6            432
 Claude Agent SDK            success    26.02      3*           426
