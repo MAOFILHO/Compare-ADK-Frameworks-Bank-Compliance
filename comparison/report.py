@@ -1,5 +1,4 @@
 """Generate the final ADK comparison report and metrics table."""
-import os
 
 from shared.metrics import RunMetrics
 
@@ -128,7 +127,3 @@ def print_comparison(results: list[tuple[RunMetrics, str]]) -> None:
     AWS + model plans the steps?          → Strands Agents
     Claude + tool permissions + MCP?      → Claude Agent SDK
 """)
-    if os.getenv("LANGCHAIN_API_KEY"):
-        project = os.getenv("LANGCHAIN_PROJECT", "compare-adks")
-        print(f"  LangSmith traces  → https://smith.langchain.com/projects/{project}")
-        print()

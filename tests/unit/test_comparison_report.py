@@ -138,3 +138,12 @@ def test_metrics_table_columns_stay_aligned_for_the_longest_name(capsys):
     for name in EXPECTED_FRAMEWORKS:
         row = next(line for line in lines if line.startswith(name + " "))
         assert row[status_col:].startswith("success"), f"{name} row is misaligned"
+
+
+def test_comparison_leaves_the_langsmith_link_to_main(monkeypatch, capsys):
+    """main.py prints the LangSmith link once at the end; the report must not repeat it."""
+    monkeypatch.setenv("LANGCHAIN_API_KEY", "test-key")
+    m = RunMetrics(framework="LangGraph")
+    m.status = "success"
+    print_comparison([(m, "report"), (m, "report")])
+    assert "smith.langchain.com" not in capsys.readouterr().out
