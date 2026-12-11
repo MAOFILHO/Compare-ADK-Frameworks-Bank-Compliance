@@ -101,6 +101,12 @@ flowchart TD
 > Microsoft Agent Framework, its successor. The MAF runner keeps AutoGen's round-robin
 > group chat so the row stays comparable, but its analysts now call the shared tools
 > themselves instead of receiving pre-fetched data.
+>
+> The official replacement for Semantic Kernel is the Microsoft Agent Framework (MAF),
+> released in 2026 as its unified successor for building AI agents across .NET and Python.
+> It merges Semantic Kernel and AutoGen into a single SDK with a simplified API, better
+> performance, and long-term support commitments.
+> ([Microsoft Agent Framework overview](https://learn.microsoft.com/en-us/agent-framework/overview/))
 
 ### Why Pydantic AI is different
 
