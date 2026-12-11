@@ -37,6 +37,9 @@ from shared.tools import (
 
 FRAMEWORK = "Pydantic AI"
 MAX_REVIEW_ITERATIONS = 3
+# Per-request cap. OpenAI's default is 600 s, so one stalled request held a run for
+# 10 minutes; normal calls take 17 s or less. On timeout the OpenAI client retries.
+REQUEST_TIMEOUT_S = 60
 
 TASK_PROMPT = (
     "Generate a concise AML compliance section for MidwestBank's FinCEN report. "
@@ -132,10 +135,12 @@ def build_agents(model: object | None = None) -> tuple[Agent, Agent, Agent]:
     exercise the whole pipeline without touching the network.
     """
     m = model or _model_name()
+    settings = {"timeout": REQUEST_TIMEOUT_S}
 
     section_agent = Agent(
         m,
         deps_type=ComplianceDeps,
+        model_settings=settings,
         output_type=SectionDraft,
         system_prompt=(
             "You are an AML compliance report writer for a mid-size U.S. bank. "
@@ -147,6 +152,7 @@ def build_agents(model: object | None = None) -> tuple[Agent, Agent, Agent]:
     review_agent = Agent(
         m,
         deps_type=ComplianceDeps,
+        model_settings=settings,
         output_type=QualityReview,
         system_prompt=(
             "You are a BSA/AML compliance reviewer. Evaluate drafted report sections for "
@@ -158,6 +164,7 @@ def build_agents(model: object | None = None) -> tuple[Agent, Agent, Agent]:
     synthesis_agent = Agent(
         m,
         deps_type=ComplianceDeps,
+        model_settings=settings,
         output_type=FinalReport,
         system_prompt=(
             "You are a senior compliance officer assembling a regulatory filing. "
