@@ -170,7 +170,7 @@ cp .env.example .env
 # Edit .env and add OPENAI_API_KEY, plus ANTHROPIC_API_KEY for the Claude Agent SDK
 ```
 
-<img alt="install.sh verifies all 7 framework imports" src="docs/screenshots/01-setup-install.png" width="900" />
+<img alt="install.sh verifies all 9 framework imports" src="docs/screenshots/01-setup-install.png" width="900" />
 
 
 
@@ -217,7 +217,7 @@ pytest -m "not live" --cov=shared --cov=comparison --cov=runners
 pytest -m live
 ```
 
-<img alt="Offline test suite: 180 passed" src="docs/screenshots/02-tests-offline.png" width="900" />
+<img alt="Offline test suite: 210 passed" src="docs/screenshots/02-tests-offline.png" width="900" />
 
 
 
@@ -246,21 +246,21 @@ For each framework, the terminal shows:
 ...
 ```
 
-At the end (real runs on 2026-12-10 and 2026-12-11):
+At the end (one real run of all 8 on 2026-12-11, the same run as the screenshots below):
 ```
 ======================================================================
   ADK FRAMEWORKS COMPARISON — MIDWESTBANK COMPLIANCE PIPELINE
 ======================================================================
 Framework                   Status     Time(s)    LLM Calls    Report Words
 ----------------------------------------------------------------------
-LangGraph                   success    12.55      6            595
-OpenAI Agent SDK            success    8.31       4            261
-CrewAI                      success    23.05      3            452
-Microsoft Agent Framework   success    18.68      5            444
-Google ADK                  success    17.26      5            441
-Pydantic AI                 success    255.8      19           621
-Strands Agents              success    13.96      6            432
-Claude Agent SDK            success    26.02      3*           426
+LangGraph                   success    14.07      6            631
+OpenAI Agent SDK            success    9.28       4            202
+CrewAI                      success    25.88      3            457
+Microsoft Agent Framework   success    32.47      5            475
+Google ADK                  success    17.17      5            457
+Pydantic AI                 success    53.52      19           668
+Strands Agents              success    16.47      6            486
+Claude Agent SDK            success    16.73      3*           425
 
 ARCHITECTURAL COMPARISON
 ...
@@ -268,7 +268,8 @@ KEY DIFFERENCES SUMMARY
 ...
 ```
 
-> Rows 1-7 use `gpt-4o-mini`; the Claude Agent SDK row uses `claude-haiku-5-5` (run cost: $0.0043).
+> Rows 1-7 use `gpt-4o-mini`; the Claude Agent SDK row uses `claude-haiku-5-5` (under $0.01 per run).
+> Times vary between runs: Pydantic AI has taken from 27 s to 256 s.
 > \* Lead-agent turns only. The SDK does not report its subagents' model calls, so this
 > number is not directly comparable with the other rows.
 
@@ -339,25 +340,27 @@ Linux / macOS / Windows supported. Python 3.11+.
 
 ## The Pipeline
 
-All screenshots live in [`docs/screenshots/`](docs/screenshots/), captured from a real `python main.py` run.
-They predate the 2026 lineup and still show AutoGen; the table under **Expected Output** is current.
+All screenshots live in [`docs/screenshots/`](docs/screenshots/), captured from a real `python main.py` run on 2026-12-11.
+The terminal images show all 8 frameworks. The LangSmith images below predate the 2026 lineup.
 
 <img alt="Dataset summary and LangGraph run" src="docs/screenshots/03-pipeline-langgraph.png" width="900" />
 
 <img alt="OpenAI Agent SDK and CrewAI runs" src="docs/screenshots/04-pipeline-openai-crewai.png" width="900" />
 
-<img alt="AutoGen and Google ADK runs" src="docs/screenshots/05-pipeline-autogen-google-adk.png" width="900" />
+<img alt="Microsoft Agent Framework and Google ADK runs" src="docs/screenshots/05-pipeline-maf-google-adk.png" width="900" />
 
-<img alt="Pydantic AI run with review loop" src="docs/screenshots/06-pipeline-pydantic-ai.png" width="900" />
+<img alt="Pydantic AI run with review loop, and Strands Agents run" src="docs/screenshots/06-pipeline-pydantic-ai-strands.png" width="900" />
+
+<img alt="Claude Agent SDK run" src="docs/screenshots/07-pipeline-claude-agent-sdk.png" width="900" />
 
 
 ## ADK Framework Comparison Results
 
 
-<img alt="Timing table and architectural comparison" src="docs/screenshots/07-comparison-results.png" width="900" />
+<img alt="Timing table and architectural comparison" src="docs/screenshots/08-comparison-results.png" width="900" />
 
 
-<img alt="Key differences and decision guide" src="docs/screenshots/08-comparison-key-differences.png" width="900" />
+<img alt="Key differences and decision guide" src="docs/screenshots/09-comparison-key-differences.png" width="900" />
 
 
 
@@ -366,11 +369,11 @@ They predate the 2026 lineup and still show AutoGen; the table under **Expected 
 All 8 runners send traces to LangSmith (project `compare-adks`) when `LANGCHAIN_API_KEY` is set.
 LangGraph is traced natively, step by step. The other 7 runners appear as one wrapped step each.
 
-<img alt="LangSmith: one trace per framework" src="docs/screenshots/09-langsmith-traces-list.png" width="900" />
+<img alt="LangSmith: one trace per framework" src="docs/screenshots/10-langsmith-traces-list.png" width="900" />
 
-<img alt="LangSmith: LangGraph trace with fan-out workers" src="docs/screenshots/10-langsmith-trace-langgraph.png" width="900" />
+<img alt="LangSmith: LangGraph trace with fan-out workers" src="docs/screenshots/11-langsmith-trace-langgraph.png" width="900" />
 
-<img alt="LangSmith: Pydantic AI trace with the generated report" src="docs/screenshots/11-langsmith-trace-pydantic-ai.png" width="900" />
+<img alt="LangSmith: Pydantic AI trace with the generated report" src="docs/screenshots/12-langsmith-trace-pydantic-ai.png" width="900" />
 
 ## Author
 
