@@ -162,6 +162,11 @@ def build_pipeline():
     return pipeline
 
 
+def _final_report(state: dict) -> str:
+    """The synthesize_agent's report. The last event belongs to the critic."""
+    return state.get("final_report", "")
+
+
 async def _run_async(metrics: RunMetrics) -> str:
     pipeline = build_pipeline()
     runner = InMemoryRunner(agent=pipeline, app_name="midwest_compliance")
@@ -180,7 +185,6 @@ async def _run_async(metrics: RunMetrics) -> str:
         )],
     )
 
-    final_text = ""
     llm_calls = 0
     for event in runner.run(
         user_id="compliance.officer",
@@ -191,11 +195,15 @@ async def _run_async(metrics: RunMetrics) -> str:
             text = event.content.parts[0].text or ""
             if text:
                 llm_calls += 1
-                final_text = text
 
+    session = await runner.session_service.get_session(
+        app_name="midwest_compliance",
+        user_id="compliance.officer",
+        session_id=session.id,
+    )
     metrics.llm_calls = llm_calls
     metrics.tool_calls = 5
-    return final_text
+    return _final_report(session.state)
 
 
 def run(metrics: RunMetrics) -> str:
