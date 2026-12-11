@@ -1,11 +1,15 @@
 """CrewAI runner — role-based sequential multi-agent orchestration."""
 import os
 
-from crewai import Agent, Crew, Process, Task
-from crewai.tools import tool
+# Never send CrewAI's anonymous usage telemetry to crew.ai. Set before the import,
+# and as a plain assignment, so a .env value of "false" cannot turn it back on.
+os.environ["CREWAI_DISABLE_TELEMETRY"] = "true"
 
-from shared.metrics import RunMetrics
-from shared.tools import (
+from crewai import Agent, Crew, Process, Task  # noqa: E402
+from crewai.tools import tool  # noqa: E402
+
+from shared.metrics import RunMetrics  # noqa: E402
+from shared.tools import (  # noqa: E402
     detect_aml_patterns,
     get_kyc_stats,
     get_risk_summary,
