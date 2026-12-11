@@ -347,7 +347,7 @@ Linux / macOS / Windows supported. Python 3.11+.
 ## The Pipeline
 
 All screenshots live in [`docs/screenshots/`](docs/screenshots/), captured from a real `python main.py` run on 2026-12-11.
-The terminal images show all 8 frameworks. The LangSmith images below predate the 2026 lineup.
+Terminal and LangSmith images all come from that same run of the 8 frameworks.
 
 <img alt="Dataset summary and LangGraph run" src="docs/screenshots/03-pipeline-langgraph.png" width="900" />
 
