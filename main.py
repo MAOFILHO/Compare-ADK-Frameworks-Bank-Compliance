@@ -45,6 +45,8 @@ if _langsmith_enabled:
 # ── Suppress CrewAI's interactive trace prompt ───────────────────────────────
 # CrewAI has its own platform (crew.ai), separate from LangSmith. It asks once
 # on first run. We disable it here so main.py runs non-interactively.
+# A .env value of "true" wins over this default, so runners/crewai_runner.py
+# also pins Crew(tracing=False): traces are never uploaded to crew.ai.
 os.environ.setdefault("CREWAI_TRACING_ENABLED", "false")
 
 from comparison.report import print_comparison

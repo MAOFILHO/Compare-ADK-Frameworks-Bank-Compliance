@@ -128,6 +128,7 @@ def run(metrics: RunMetrics) -> str:
         tasks=[research_task, analysis_task, report_task],
         process=Process.sequential,
         verbose=False,
+        tracing=False,  # never upload traces to crew.ai, even if CREWAI_TRACING_ENABLED=true
     )
 
     result = crew.kickoff()
