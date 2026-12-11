@@ -1,7 +1,7 @@
 """Tests for comparison/report.py and the main.py wiring.
 
 The load-bearing test here is `test_every_runner_has_a_description`: it is the guard
-that catches a 7th framework being half-added (registered in RUNNERS but never
+that catches a 9th framework being half-added (registered in RUNNERS but never
 described), which would silently render "N/A" all over the comparison output.
 """
 from __future__ import annotations
@@ -17,9 +17,11 @@ EXPECTED_FRAMEWORKS = [
     "LangGraph",
     "OpenAI Agent SDK",
     "CrewAI",
-    "AutoGen",
+    "Microsoft Agent Framework",
     "Google ADK",
     "Pydantic AI",
+    "Strands Agents",
+    "Claude Agent SDK",
 ]
 
 
@@ -29,8 +31,8 @@ def _runners():
     return main.RUNNERS
 
 
-def test_six_frameworks_registered():
-    assert len(_runners()) == 6
+def test_eight_frameworks_registered():
+    assert len(_runners()) == 8
 
 
 def test_runner_names_match_expected():
@@ -69,7 +71,7 @@ def test_pydantic_ai_description_mentions_its_differentiator():
     assert "graph" in blob
 
 
-def test_print_comparison_renders_all_six(capsys):
+def test_print_comparison_renders_all_eight(capsys):
     results = [
         (RunMetrics(framework=name), f"report for {name}") for name in EXPECTED_FRAMEWORKS
     ]
@@ -100,6 +102,14 @@ def test_print_comparison_handles_a_failed_run(capsys):
     assert "error" in out
 
 
+def test_no_retired_framework_is_registered():
+    """AutoGen moved to maintenance mode; Microsoft Agent Framework is its successor."""
+    names = [name for _, name, _ in _runners()]
+    keys = [key for key, _, _ in _runners()]
+    assert "AutoGen" not in names
+    assert "autogen" not in keys
+
+
 def test_decision_guide_covers_every_framework():
     """Each framework should be reachable from the decision guide."""
     import io
@@ -114,3 +124,17 @@ def test_decision_guide_covers_every_framework():
         # The guide uses short forms, so match on a distinctive token.
         token = {"OpenAI Agent SDK": "OpenAI Agents SDK"}.get(name, name)
         assert token in guide, f"{name} has no decision-guide entry"
+
+
+def test_metrics_table_columns_stay_aligned_for_the_longest_name(capsys):
+    """'Microsoft Agent Framework' is 25 characters; the table must not shift its row."""
+    results = [(RunMetrics(framework=n), "") for n in EXPECTED_FRAMEWORKS]
+    for m, _ in results:
+        m.finish("")
+    print_comparison(results)
+    lines = capsys.readouterr().out.splitlines()
+    header = next(line for line in lines if line.startswith("Framework"))
+    status_col = header.index("Status")
+    for name in EXPECTED_FRAMEWORKS:
+        row = next(line for line in lines if line.startswith(name + " "))
+        assert row[status_col:].startswith("success"), f"{name} row is misaligned"

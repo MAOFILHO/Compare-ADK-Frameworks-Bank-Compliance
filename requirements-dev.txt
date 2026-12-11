@@ -1,7 +1,7 @@
 # Development / test dependencies.
 #
 # The offline suite (`pytest -m "not live"`) deliberately does NOT require the other
-# five framework SDKs — it needs only these. That keeps CI fast and avoids the
+# seven framework SDKs — it needs only these. That keeps CI fast and avoids the
 # two-phase opentelemetry install dance in install.sh. The contract tests skip any
 # framework that isn't importable, and run fully in a local `bash install.sh` env.
 

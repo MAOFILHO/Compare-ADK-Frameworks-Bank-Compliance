@@ -17,9 +17,10 @@ langgraph==1.2.4
 # field the openai>=2.45.0 response schema now requires (crashes every run).
 openai-agents==0.19.1
 
-# AutoGen / AG2 (Framework 4)
-autogen-agentchat==0.4.9.2
-autogen-ext[openai]==0.4.9.2
+# Microsoft Agent Framework (Framework 4) — successor to AutoGen
+agent-framework-core==1.27.0
+agent-framework-openai==1.18.2
+agent-framework-orchestrations==1.4.2
 
 # Google ADK (Framework 5)
 google-adk==2.2.0
@@ -28,3 +29,12 @@ litellm==1.88.1
 # Pydantic AI (Framework 6) — requires pydantic>=2.12 (satisfied by the pin above)
 pydantic-ai-slim[openai]==2.21.0
 pydantic-graph==2.21.0
+
+# Strands Agents (Framework 7)
+strands-agents[openai]==1.69.0
+# Pin to the 0.62b0 line: unpinned, it pulls opentelemetry 1.46 and breaks the
+# 1.41 stack that crewai + google-adk need (see install.sh Phase 3).
+opentelemetry-instrumentation-threading==0.62b0
+
+# Claude Agent SDK (Framework 8) — needs ANTHROPIC_API_KEY
+claude-agent-sdk==0.2.191

@@ -1,7 +1,7 @@
 # MidwestBank AML Compliance Pipeline 
-### 6 ADK (Agent Development Kit) Framework Comparison
+### 8 ADK (Agent Development Kit) Framework Comparison
 
-Runs the same **Bank Secrecy Act (BSA) / Anti-Money Laundering (AML) compliance reporting pipeline** using six different agentic AI frameworks side by side, then displays a comparison of architecture, timing, and key differences.
+Runs the same **Bank Secrecy Act (BSA) / Anti-Money Laundering (AML) compliance reporting pipeline** using eight different agentic AI frameworks side by side, then displays a comparison of architecture, timing, and key differences.
 
 ## Business Case
 
@@ -91,13 +91,20 @@ flowchart TD
 | 1 | **LangGraph** | Graph (nodes + edges, Send fan-out) |
 | 2 | **OpenAI Agent SDK** | Handoff-based (triage → specialists) |
 | 3 | **CrewAI** | Role-based sequential pipeline |
-| 4 | **AutoGen** | Group chat (RoundRobin) |
+| 4 | **Microsoft Agent Framework** | Group chat (round-robin selection function) |
 | 5 | **Google ADK** | Parallel + Sequential + Loop agents |
 | 6 | **Pydantic AI** | Typed agents inside a pydantic-graph state machine |
+| 7 | **Strands Agents** | Model-driven: coordinator calls specialist agents as tools |
+| 8 | **Claude Agent SDK** | Lead agent delegates to subagents (Claude model) |
+
+> **2026 lineup.** AutoGen is in maintenance mode, so its runner was replaced by
+> Microsoft Agent Framework, its successor. The MAF runner keeps AutoGen's round-robin
+> group chat so the row stays comparable, but its analysts now call the shared tools
+> themselves instead of receiving pre-fetched data.
 
 ### Why Pydantic AI is different
 
-The other five runners pass **raw strings** between stages: a worker returns text, the
+The other seven runners pass **raw strings** between stages: a worker returns text, the
 next stage parses or re-prompts on it. Pydantic AI makes every stage boundary a
 **validated Pydantic model** — `SectionDraft`, `QualityReview`, `FinalReport`. A malformed
 LLM response fails validation and is retried automatically, instead of flowing downstream
@@ -160,7 +167,7 @@ bash install.sh
 
 # 4. Configure API keys
 cp .env.example .env
-# Edit .env and add your OPENAI_API_KEY
+# Edit .env and add OPENAI_API_KEY, plus ANTHROPIC_API_KEY for the Claude Agent SDK
 ```
 
 <img alt="install.sh verifies all 7 framework imports" src="docs/screenshots/01-setup-install.png" width="900" />
@@ -177,16 +184,18 @@ cp .env.example .env
 ## Running
 
 ```bash
-# Run all 6 frameworks sequentially
+# Run all 8 frameworks sequentially
 python main.py
 
 # Run only one framework
 python main.py --only langgraph
 python main.py --only openai_agents
 python main.py --only crewai
-python main.py --only autogen
+python main.py --only maf
 python main.py --only google_adk
 python main.py --only pydantic_ai
+python main.py --only strands
+python main.py --only claude_agent_sdk
 
 # Skip a framework
 python main.py --skip google_adk
@@ -217,11 +226,11 @@ pytest -m live
 | `tests/unit/` | `shared/` business logic (tools, data loader, metrics), comparison report wiring, Pydantic AI's typed models |
 | `tests/integration/` | Every framework in `RUNNERS` exposes a valid `run(metrics)`; the Pydantic AI graph builds, renders, and caps its retry loop |
 | `tests/smoke/test_smoke_offline.py` | The **entire** Pydantic AI pipeline end to end with zero network, via `pydantic_ai.models.test.TestModel` |
-| `tests/smoke/test_smoke_live.py` | All 6 frameworks against the real API (opt-in, `-m live`) |
+| `tests/smoke/test_smoke_live.py` | All 8 frameworks against the real API (opt-in, `-m live`) |
 
 > **Note on coverage shape.** Pydantic AI ships `TestModel`/`FunctionModel`, so the sixth
-> runner gets a genuine LLM-free end-to-end test. The other five frameworks have no
-> comparable built-in test model, and bespoke HTTP mocks for CrewAI/AutoGen/Google-ADK
+> runner gets a genuine LLM-free end-to-end test. The other seven frameworks have no
+> comparable built-in test model, and bespoke HTTP mocks for CrewAI/MAF/Google-ADK
 > internals would be fragile. So they are covered by offline contract tests plus the
 > opt-in live smoke test rather than deep mocked unit tests.
 
@@ -237,19 +246,21 @@ For each framework, the terminal shows:
 ...
 ```
 
-At the end:
+At the end (real runs on 2026-12-10 and 2026-12-11):
 ```
 ======================================================================
   ADK FRAMEWORKS COMPARISON — MIDWESTBANK COMPLIANCE PIPELINE
 ======================================================================
-Framework              Status     Time(s)    LLM Calls    Report Words
+Framework                   Status     Time(s)    LLM Calls    Report Words
 ----------------------------------------------------------------------
-LangGraph              success    18.4       6            420
-OpenAI Agent SDK       success    22.1       4            380
-CrewAI                 success    25.6       3            445
-AutoGen                success    19.8       5            390
-Google ADK             success    21.3       7            410
-Pydantic AI            success    49.9       19           642
+LangGraph                   success    12.55      6            595
+OpenAI Agent SDK            success    8.31       4            261
+CrewAI                      success    23.05      3            452
+Microsoft Agent Framework   success    18.68      5            444
+Google ADK                  success    15.87      5            37
+Pydantic AI                 success    255.8      19           621
+Strands Agents              success    13.96      6            432
+Claude Agent SDK            success    26.02      3*           426
 
 ARCHITECTURAL COMPARISON
 ...
@@ -257,11 +268,15 @@ KEY DIFFERENCES SUMMARY
 ...
 ```
 
+> Rows 1-7 use `gpt-4o-mini`; the Claude Agent SDK row uses `claude-haiku-5-5` (run cost: $0.0043).
+> \* Lead-agent turns only. The SDK does not report its subagents' model calls, so this
+> number is not directly comparable with the other rows.
+
 ## Project Structure
 
 ```
 compare-adks/
-├── main.py                         # Entry point — run all 6 frameworks
+├── main.py                         # Entry point — run all 8 frameworks
 ├── shared/
 │   ├── data_loader.py              # Load MidwestBank dataset
 │   ├── tools.py                    # Shared tool functions
@@ -270,9 +285,11 @@ compare-adks/
 │   ├── langgraph_runner.py         # LangGraph implementation
 │   ├── openai_agents_runner.py     # OpenAI Agents SDK implementation
 │   ├── crewai_runner.py            # CrewAI implementation
-│   ├── autogen_runner.py           # AutoGen implementation
+│   ├── maf_runner.py               # Microsoft Agent Framework implementation
 │   ├── google_adk_runner.py        # Google ADK implementation
-│   └── pydantic_ai_runner.py       # Pydantic AI implementation
+│   ├── pydantic_ai_runner.py       # Pydantic AI implementation
+│   ├── strands_runner.py           # Strands Agents implementation
+│   └── claude_agent_sdk_runner.py  # Claude Agent SDK implementation
 ├── comparison/
 │   └── report.py                   # Comparison report generator
 ├── tests/
@@ -303,10 +320,14 @@ compare-adks/
 
 ## Notes
 
-- All frameworks use `gpt-4o-mini` by default (set `OPENAI_MODEL` in `.env` to override)
+- 7 frameworks use `gpt-4o-mini` by default (set `OPENAI_MODEL` in `.env` to override)
+- The Claude Agent SDK runs Claude models only. It uses `claude-haiku-5-5` by default
+  (set `CLAUDE_MODEL` to override), needs `ANTHROPIC_API_KEY`, ignores local Claude Code
+  settings, has every built-in file/shell/web tool switched off, and stops at a $1 budget
 - Google ADK uses LiteLLM to route to OpenAI — no `GOOGLE_API_KEY` required
 - LangGraph uses `MemorySaver` (in-memory) — no external storage needed
-- AutoGen pre-fetches data into the agent context to avoid tool-call overhead
+- Strands pins `opentelemetry-instrumentation-threading==0.62b0`; unpinned it pulls
+  opentelemetry 1.46 and breaks the 1.41 stack that `install.sh` sets up
 - Pydantic AI uses the `pydantic-ai-slim[openai]` package rather than the full
   `pydantic-ai` meta-package, which would pull in `logfire` and its own OpenTelemetry
   stack — colliding with the crewai/google-adk conflict `install.sh` already resolves
@@ -319,6 +340,7 @@ Linux / macOS / Windows supported. Python 3.11+.
 ## The Pipeline
 
 All screenshots live in [`docs/screenshots/`](docs/screenshots/), captured from a real `python main.py` run.
+They predate the 2026 lineup and still show AutoGen; the table under **Expected Output** is current.
 
 <img alt="Dataset summary and LangGraph run" src="docs/screenshots/03-pipeline-langgraph.png" width="900" />
 
@@ -341,8 +363,8 @@ All screenshots live in [`docs/screenshots/`](docs/screenshots/), captured from 
 
 ## Observability
 
-All 6 runners send traces to LangSmith (project `compare-adks`) when `LANGCHAIN_API_KEY` is set.
-LangGraph is traced natively, step by step. The other 5 runners appear as one wrapped step each.
+All 8 runners send traces to LangSmith (project `compare-adks`) when `LANGCHAIN_API_KEY` is set.
+LangGraph is traced natively, step by step. The other 7 runners appear as one wrapped step each.
 
 <img alt="LangSmith: one trace per framework" src="docs/screenshots/09-langsmith-traces-list.png" width="900" />
 

@@ -28,9 +28,9 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
 
-      # Deliberately NOT running install.sh here. The full six-SDK install needs the
+      # Deliberately NOT running install.sh here. The full eight-SDK install needs the
       # two-phase opentelemetry workaround and pulls ~1GB. The offline suite only
-      # needs pandas/pydantic/pytest plus pydantic-ai-slim; the other five runners
+      # needs pandas/pydantic/pytest plus pydantic-ai-slim; the other seven runners
       # are skipped via pytest.importorskip in the contract test.
       - name: Install dev dependencies
         run: |

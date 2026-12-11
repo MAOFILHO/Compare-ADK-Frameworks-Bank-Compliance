@@ -2,7 +2,7 @@
 
 This is the closest thing to "does the product actually work" that can run in CI.
 It is possible only because Pydantic AI ships TestModel/FunctionModel; the other
-five frameworks have no equivalent, which is itself a finding worth recording in
+seven frameworks have no equivalent, which is itself a finding worth recording in
 the comparison.
 """
 from __future__ import annotations
