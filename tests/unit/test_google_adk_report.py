@@ -1,5 +1,9 @@
 """Google ADK must return the synthesized report, not the quality critic's note."""
-from runners.google_adk_runner import _final_report
+import pytest
+
+pytest.importorskip("google.adk")
+
+from runners.google_adk_runner import _final_report  # noqa: E402
 
 
 def test_returns_synthesized_report_from_session_state():
