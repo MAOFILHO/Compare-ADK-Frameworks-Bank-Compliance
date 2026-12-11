@@ -275,7 +275,10 @@ KEY DIFFERENCES SUMMARY
 ```
 
 > Rows 1-7 use `gpt-4o-mini`; the Claude Agent SDK row uses `claude-haiku-5-5` (under $0.01 per run).
-> Times vary between runs: Pydantic AI has taken from 27 s to 256 s.
+> Times vary between runs. Pydantic AI took 47-56 s in 7 runs on 2026-12-11. Each model call
+> is capped at 60 s and then retried, so a stalled OpenAI request no longer holds a run for 10 minutes.
+> Pydantic AI's reviewer (`gpt-4o-mini`) never approves, even when every figure matches the
+> source data, so each run uses all 3 review rounds (19 model calls).
 > \* Lead-agent turns only. The SDK does not report its subagents' model calls, so this
 > number is not directly comparable with the other rows.
 
